@@ -1,21 +1,21 @@
 # 3 The ARX Solution
 
-ARX is a decentralized framework designed for **digital sovereignty**. It replaces centralized layers of identity, communication, and networking with an architecture built on **cryptographic ownership** and **verifiable coordination**.
+ARX is a decentralized framework designed for **digital sovereignty**. It replaces centralized layers of identity, communication, and networking with an architecture built on **cryptographic ownership** and **self-custody**.
 
 ### Core Guiding Principles
 
 The ARX platform is built on four pillars that redefine the relationship between users and the digital services they use:
 
 1.  **Self-Custody as a Baseline:** Users control their identity and keys directly from their devices. There are no intermediaries, no "forgot password" links managed by corporations, and no external authentication systems.
-2.  **Privacy without Opacity:** User data remains local and encrypted. Conversely, the coordination logic (the code that secures the network) is fully transparent, open-source, and auditable.
+2.  **Privacy without Opacity:** User data remains local and encrypted. Transfers made with the wallet are recorded on public blockchains, where anyone can verify them.
 3.  **Functional Convergence:** ARX unifies messaging, payments, and connectivity. This allows for a seamless experience where users can transact and communicate without the friction of switching between fragmented, siloed platforms.
-4.  **Governance through Participation:** The network is not a "product" managed by a board of directors; it is a protocol governed by its users through on-chain voting and staking.
+4.  **Your Funds Stay Yours:** ARX is non-custodial. We never hold your funds or keys, and we do not sell crypto.
 
 ---
 
 ### The Foundation of Sovereignty
 
-ARX transitions the digital ecosystem from a model of **Corporate Control** to one of **Distributed Consensus**.
+ARX transitions the digital ecosystem from a model of **Corporate Control** to one of **User Control**.
 
 
 
@@ -30,7 +30,7 @@ graph TD
     ROOT --- P1(Self-Custody)
     ROOT --- P2(Privacy & Transparency)
     ROOT --- P3(Functional Convergence)
-    ROOT --- P4(On-Chain Governance)
+    ROOT --- P4(Non-Custodial Funds)
 
     %% Apply Brand Palette
     style ROOT fill:#7858ff,stroke:#fefeff,color:#fefeff,stroke-width:2px
@@ -43,7 +43,7 @@ graph TD
     P1 --- D1[No Intermediaries]
     P2 --- D2[Encrypted Local Data]
     P3 --- D4[Unified Wallet & Chat]
-    P4 --- D5[Stakeholder Voting]
+    P4 --- D5[Only You Can Move Them]
     
     style D1 fill:#2c2c2c,stroke:#7858ff,color:#fefeff,stroke-dasharray: 5 5
     style D2 fill:#2c2c2c,stroke:#7858ff,color:#fefeff,stroke-dasharray: 5 5
@@ -51,5 +51,5 @@ graph TD
     style D5 fill:#2c2c2c,stroke:#7858ff,color:#fefeff,stroke-dasharray: 5 5
 ```
 {% hint style="info" %}
-**Next Steps** The following sections describe how these core principles translate into the functional **Architecture**, **Economics**, and **Governance** models of the ARX network.
+**Next Steps** The following sections describe how these core principles translate into the functional **architecture** and **products** of ARX.
 {% endhint %}

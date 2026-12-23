@@ -7,7 +7,7 @@ ARX is built around three functional verticals that together form a unified priv
 Each vertical operates independently but becomes exponentially more powerful when combined under one wallet-based identity:
 
 1.  **Communication:** A secure, encrypted messenger designed for private interaction and high-stakes coordination. It removes the need for centralized metadata storage.
-2.  **Fintech:** Integrated wallet, card, and payment tools that enable frictionless digital commerce, allowing users to manage assets and make payments globally.
+2.  **Fintech:** Integrated wallet, card, and payment tools that enable frictionless digital commerce, allowing users to manage assets and make payments globally. ARX is non-custodial: it never holds user funds and does not sell crypto.
 3.  **Connection:** A decentralized VPN (dVPN) and eSIM network providing secure, borderless connectivity that bypasses traditional tracking and regional restrictions.
 
 ---

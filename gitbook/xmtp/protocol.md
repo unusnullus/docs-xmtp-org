@@ -14,7 +14,6 @@ XMTP implements [Messaging Layer Security](https://messaginglayersecurity.rocks/
 ARX is built on top of XMTP. It extends features that come out-of-the-box and removes components that are not used to reduce the complexity of the original framework:
 
 * Improved cooperation between on-chain & off-chain nodes;
-* Added rewards program for running self-hosted nodes;
 * Removed support for unused message content types;
 * Reworked media handling to use distributed file storage
 * etc.

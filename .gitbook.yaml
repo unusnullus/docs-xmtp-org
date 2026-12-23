@@ -4,3 +4,42 @@ structure:
 
 
   summary: SUMMARY.md
+
+redirects:
+  home/10-roadmap/10.1-development-timeline: README.md
+  home/10-roadmap: README.md
+  home/15-legal-disclaimers-and-notices/15.1-regulatory-notice: home/13-legal-and-compliance-framework/README.md
+  home/15-legal-disclaimers-and-notices/15.2-forward-looking-statements: home/13-legal-and-compliance-framework/README.md
+  home/15-legal-disclaimers-and-notices/15.3-jurisdiction-and-governing-law: home/13-legal-and-compliance-framework/README.md
+  home/15-legal-disclaimers-and-notices/15.4-risk-warning: home/13-legal-and-compliance-framework/README.md
+  home/15-legal-disclaimers-and-notices/15.5-limitation-of-liability: home/13-legal-and-compliance-framework/README.md
+  home/15-legal-disclaimers-and-notices/15.6-updates-and-validity: home/13-legal-and-compliance-framework/README.md
+  home/15-legal-disclaimers-and-notices/15.7-final-statement: home/13-legal-and-compliance-framework/README.md
+  home/15-legal-disclaimers-and-notices: home/13-legal-and-compliance-framework/README.md
+  home/7-tokenomics/7.1-token-specifications: README.md
+  home/7-tokenomics/7.2-token-distribution: README.md
+  home/7-tokenomics/7.3-utility-and-governance-functionality: README.md
+  home/7-tokenomics/7.4-economic-flow-and-treasury-sustainability/7.4.1-token-sale-referral-and-tracking-program: README.md
+  home/7-tokenomics/7.4-economic-flow-and-treasury-sustainability: README.md
+  home/7-tokenomics: README.md
+  home/8-economic-model/8.1-circular-economy-design: README.md
+  home/8-economic-model/8.2-revenue-streams: README.md
+  home/8-economic-model/8.3-proof-of-relay-rewards-distribution: README.md
+  home/8-economic-model/8.4-deflation-sustainability-and-governance-mechanisms: README.md
+  home/8-economic-model: README.md
+  home/9-governance-model/9.1-dao-structure: README.md
+  home/9-governance-model/9.2-treasury-management: README.md
+  home/9-governance-model/9.3-governance-roles: README.md
+  home/9-governance-model/9.4-governance-parameters: README.md
+  home/9-governance-model/9.5-transition-to-full-community-control: README.md
+  home/9-governance-model/9.6-legal-and-compliance-framework: README.md
+  home/9-governance-model: README.md
+  usdarx/architecture: README.md
+  home/3-the-arx-solution/3.3-self-sustaining-token-economy: home/3-the-arx-solution/README.md
+  home/5-system-architecture/5.4-governance-layer: home/5-system-architecture/README.md
+  home/12-partnerships-and-ecosystem/12.2-affiliate-and-referral-growth-program: home/12-partnerships-and-ecosystem/README.md
+  home/12-partnerships-and-ecosystem/12.4-validator-and-community-partnerships: home/12-partnerships-and-ecosystem/README.md
+  home/13-legal-and-compliance-framework/13.1-jurisdiction-and-legal-entity: home/13-legal-and-compliance-framework/README.md
+  home/13-legal-and-compliance-framework/13.2-token-classification: home/13-legal-and-compliance-framework/README.md
+  home/13-legal-and-compliance-framework/13.3-mica-compliance-and-cawp: home/13-legal-and-compliance-framework/README.md
+  home/14-risk-factors/14.2-market-volatility: home/14-risk-factors/README.md

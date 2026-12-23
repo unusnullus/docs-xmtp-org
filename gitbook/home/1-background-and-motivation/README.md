@@ -4,7 +4,7 @@ The internet has entered a **critical transition period**. Centralized systems d
 
 {% hint style="info" %}
 **The ARX Solution**
-ARX is built to address this imbalance by combining **cryptographic identity**, **decentralized communication**, and **blockchain-based incentives** to create a network where users own their data, assets, and connectivity.
+ARX is built to address this imbalance by combining **cryptographic identity**, **decentralized communication**, and **self-custody** to create a network where users own their data, assets, and connectivity.
 {% endhint %}
 
 ---
