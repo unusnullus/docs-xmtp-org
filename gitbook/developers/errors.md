@@ -218,6 +218,7 @@ Membership and permissions can change between two requests. When a group error s
 | `business_reply_window_closed` | 403 | The window for this operation has closed. Do not retry the same operation. |
 | `business_recipient_not_allowed` | 403 | A recipient device is not part of this conversation. Refresh the device list. |
 | `business_peer_client_outdated` | 400 | A recipient's app is too old for this feature. Do not retry until the device list changes. |
+| `business_user_has_no_devices` | 409 | The person has no device your bot can use. Skip the reply; do not retry until they have one. |
 | `business_owner_copies_missing` | 400 | Include a copy for every current owner device. Refresh the owner device list. |
 | `business_commitment_mismatch` | 400 | Every encrypted copy must carry the same content commitment. Rebuild the envelope. |
 | `b2b_history_export_quota_exceeded` | 429 | The history export quota for this bot pair is used up. Wait before exporting again. |
