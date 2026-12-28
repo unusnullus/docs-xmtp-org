@@ -71,6 +71,32 @@ To reply, call `send_text` with the chat ID, the text and an idempotency key. Th
 
 Derive the key from the message you answer, such as `auto-<chat ID>-<message ID>`. After a timeout or restart, the same key returns the original receipt without sending a second reply.
 
+The standard handler, `BusinessUpdates`, calls `decode_update` with an identity key that your own system pins for the sender. To let it read a device it has not seen, give the runtime the Bot API address and token: `BusinessRuntime(..., base_url=..., token=...)` in Python, or `BusinessRuntime.open({ ..., api: { baseUrl, token } })` in TypeScript. The registry must list the same identity key as your pin. If you have no pin of your own, use `decode_update_from_api` as the example does.
+
+## Unreadable messages <a href="#unreadable-messages" id="unreadable-messages"></a>
+
+Some messages can never be read. So that they do not stop later updates, the runtime returns them as `unreadable_business_message` with the connection, chat, envelope ID, sender, time, direction and a `reason`:
+
+| `reason` | Cause |
+| --- | --- |
+| `x3dh_unsupported` | The sender's app is too old and started a session without Kyber keys. |
+| `unsupported_content` | The message is of a kind the runtime does not support, such as a link or a card. |
+| `unknown_device` | ARX no longer lists the sending device, for example after the person signed out, removed it or deleted the account, and received the message more than 10 minutes ago. |
+
+Handle the event and confirm the update like any other. Deduplicate on `envelope_id`, because a redelivery reports it again. A confirmed message is not offered again.
+
+Other failures are errors, and you must not confirm the update: a changed identity key, a failed or refused device lookup, and a device that is not listed yet within those 10 minutes.
+
+If the person has no usable device at all, `send_text` fails with `BusinessUserHasNoDevicesError` (`UserHasNoDevices` in Rust, ARX code [`business_user_has_no_devices`](../errors.md#connected-accounts)). Nothing is sent or saved. Skip the reply, as the example does.
+
+## Kyber prekeys <a href="#kyber-prekeys" id="kyber-prekeys"></a>
+
+New sessions need post-quantum (Kyber) prekeys on both sides.
+
+- If a contact or owner device has none, `send_text` fails with `BusinessKyberPrekeyMissingError` (`kyber_prekey_missing` in Rust). That person must update their app. Then send again with a new idempotency key.
+- After you upgrade a runtime with existing state, call `register` once for each connection so that it publishes your Kyber keys. Sending and `upload_prekeys` also publish them, but a bot that only receives must call `register`.
+- State written by the new runtime cannot be opened by an older one. Copy the state directory first if you may need to roll back, and never run both copies.
+
 ## Complete example <a href="#complete-example" id="complete-example"></a>
 
 This bot registers an endpoint for each new connection and answers every new text message from a contact with a fixed automatic reply. It ignores messages the account owner sends and messages from bots.
@@ -93,7 +119,12 @@ The program keeps its polling offset in memory. Store the offset durably before 
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { BusinessRuntime, Client, type Models } from "@arx/nexo";
+import {
+	BusinessRuntime,
+	BusinessUserHasNoDevicesError,
+	Client,
+	type Models,
+} from "@arx/nexo";
 
 function required(name: string): string {
 	const value = process.env[name];
@@ -111,6 +142,8 @@ const localStateKey = new Uint8Array(await readFile(keyFile));
 const bot = new Client({ token, baseUrl });
 const runtimes = new Map<string, BusinessRuntime>();
 const failures = new Map<string, number>();
+// Over 10 minutes of retries, as long as the runtime waits for an unlisted device.
+const maxAttempts = 240;
 
 async function runtimeFor(connectionId: string, botId: string): Promise<BusinessRuntime> {
 	const open = runtimes.get(connectionId);
@@ -156,12 +189,17 @@ async function handle(update: Models.Update, me: Models.Bot): Promise<void> {
 		if (event.type !== "business_message") return;
 		const message = event.business_message;
 		if (message.is_outgoing || message.sender_user.is_bot) return;
-		const receipt = await runtime.sendText(runtimeUrl, token, {
-			chat_id: message.chat.id,
-			text: reply,
-			key: `auto-${message.chat.id}-${message.message_id}`,
-		});
-		console.log("reply", receipt.message_ref, receipt.accepted.length);
+		try {
+			const receipt = await runtime.sendText(runtimeUrl, token, {
+				chat_id: message.chat.id,
+				text: reply,
+				key: `auto-${message.chat.id}-${message.message_id}`,
+			});
+			console.log("reply", receipt.message_ref, receipt.accepted.length);
+		} catch (error) {
+			if (!(error instanceof BusinessUserHasNoDevicesError)) throw error;
+			console.log("reply skipped: no devices", message.chat.id);
+		}
 	} catch (error) {
 		runtimes.delete(connectionId);
 		await runtime.close().catch(() => undefined);
@@ -187,7 +225,7 @@ try {
 				const attempts = (failures.get(update.update_id) ?? 0) + 1;
 				failures.set(update.update_id, attempts);
 				console.error("failed", update.update_id, (error as Error).name, attempts);
-				if (attempts < 5) {
+				if (attempts < maxAttempts) {
 					await sleep(3000);
 					break;
 				}
@@ -211,7 +249,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from arx_nexo import BusinessRuntime, Client, Config
+from arx_nexo import BusinessRuntime, BusinessUserHasNoDevicesError, Client, Config
 
 BASE_URL = "https://signal.arx.pro/bot-api/v1"
 RUNTIME_URL = BASE_URL + "/"
@@ -223,6 +261,8 @@ state_dir = Path(os.environ["BUSINESS_STATE_DIR"])
 local_state_key = Path(os.environ["BUSINESS_STATE_KEY"]).read_bytes()
 runtimes: dict[str, BusinessRuntime] = {}
 failures: dict[str, int] = {}
+# Over 10 minutes of retries, as long as the runtime waits for an unlisted device.
+MAX_ATTEMPTS = 240
 
 def runtime_for(bot: Client, bot_id: str, connection_id: str) -> BusinessRuntime:
     if connection_id not in runtimes:
@@ -260,13 +300,17 @@ def handle(bot: Client, bot_id: str, raw: dict[str, Any]) -> None:
         if message["is_outgoing"] or message["sender_user"]["is_bot"]:
             return
         chat_id = message["chat"]["id"]
-        receipt = runtime.send_text(
-            RUNTIME_URL,
-            token,
-            chat_id=chat_id,
-            text=REPLY,
-            key=f"auto-{chat_id}-{message['message_id']}",
-        )
+        try:
+            receipt = runtime.send_text(
+                RUNTIME_URL,
+                token,
+                chat_id=chat_id,
+                text=REPLY,
+                key=f"auto-{chat_id}-{message['message_id']}",
+            )
+        except BusinessUserHasNoDevicesError:
+            print("reply skipped: no devices", chat_id)
+            return
         print("reply", receipt["message_ref"], len(receipt["accepted"]))
     except Exception:
         runtimes.pop(connection_id, None)
@@ -290,7 +334,7 @@ with Client(Config(token=token, base_url=BASE_URL)) as bot:
                     attempts = failures.get(update.update_id, 0) + 1
                     failures[update.update_id] = attempts
                     print("failed", update.update_id, type(error).__name__, attempts)
-                    if attempts < 5:
+                    if attempts < MAX_ATTEMPTS:
                         time.sleep(3)
                         break
                 failures.pop(update.update_id, None)
@@ -329,6 +373,8 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 const BASE_URL: &str = "https://signal.arx.pro/bot-api/v1";
 const REPLY: &str = "Thanks for your message. I will answer as soon as I can.";
+// Over 10 minutes of retries, as long as the runtime waits for an unlisted device.
+const MAX_ATTEMPTS: u32 = 240;
 
 struct Endpoint {
     bot: Client,
@@ -395,8 +441,11 @@ impl Endpoint {
             key: format!("auto-{}-{}", message.chat.id, message.message_id),
             reply_to: None,
         };
-        let receipt = runtime.send_text(&mut *http, &input).await?;
-        println!("reply {} {}", receipt.message_ref, receipt.accepted.len());
+        match runtime.send_text(&mut *http, &input).await {
+            Ok(receipt) => println!("reply {} {}", receipt.message_ref, receipt.accepted.len()),
+            Err(RuntimeError::UserHasNoDevices) => println!("reply skipped: no devices"),
+            Err(error) => return Err(error.into()),
+        }
         Ok(())
     }
 }
@@ -434,7 +483,7 @@ async fn main() -> Result<()> {
                 *attempts += 1;
                 eprintln!("failed {id} {error} {attempts}");
                 endpoint.runtimes.clear();
-                if !unsupported && *attempts < 5 {
+                if !unsupported && *attempts < MAX_ATTEMPTS {
                     tokio::time::sleep(Duration::from_secs(3)).await;
                     break;
                 }
@@ -449,14 +498,14 @@ async fn main() -> Result<()> {
 {% endtab %}
 {% endtabs %}
 
-Each language retries a failing update up to five times, then logs it and moves on. Rust skips content the runtime does not support at once. See [Handle failures](#handle-failures).
+Each language retries a failing update every 3 seconds, up to 240 times (at least 12 minutes), then logs it and moves on, so that update is lost to the bot. Later updates wait in the meantime. Unreadable messages arrive as events, so they are not retried. See [Handle failures](#handle-failures).
 
 ## Handle failures <a href="#handle-failures" id="handle-failures"></a>
 
 - **Uncertain sends.** If `send_text` times out or the process stops, call it again with the same chat, text and key. The runtime returns the saved receipt or completes the original send. Do not change the text for an existing key.
-- **Runtime errors in TypeScript and Python.** `BusinessRuntimeError` carries no details, so that private values never reach your logs. The child process stops after an error. Close the runtime and open it again with the same directory and key, as the example does.
+- **Runtime errors in TypeScript and Python.** `BusinessRuntimeError` carries no details, so that private values never reach your logs. The runtime stays usable after it answers with an error. After a timeout or a broken pipe the child process stops; close the runtime and open it again with the same directory and key, as the example does.
 - **Runtime errors in Rust.** `Error` has variants such as `ConnectionInactive`, `RightMissing`, `WindowClosed`, `NotInScope`, `UnsupportedContent`, `UntrustedIdentity` and `WriterBusy`. Messages never contain keys, SQL or message text.
-- **Unsupported content.** The runtime decodes text messages, edits and deletions. Other content fails with `UnsupportedContent` in Rust and `BusinessRuntimeError` in TypeScript and Python. Record the `envelope_id` and continue.
+- **Unsupported content.** The runtime decodes text messages, edits and deletions. Other content arrives as an [unreadable message](#unreadable-messages).
 - **Changed identities.** The runtime pins each sender's identity key. If a device's key changes, decryption fails with `UntrustedIdentity` instead of trusting the new key.
 - **Revoked connections.** When a connection becomes `revoking` or `revoked`, stop sending and close its runtime. Keep the state; do not reset keys.
 

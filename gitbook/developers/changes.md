@@ -6,6 +6,16 @@ description: "Follow user-visible changes to Nexo documentation and SDK integrat
 
 Follow changes that affect how you build and run your bot. The Atom feed links to these entries. API versions and SDK package versions are separate. Read [Versioning & deprecation](versioning.md) before upgrading a dependency.
 
+## December 28, 2026 <a href="#december-28-2026" id="december-28-2026"></a>
+
+### Bot SDKs 1.0.0-alpha.2 <a href="#bot-sdks-100-alpha2" id="bot-sdks-100-alpha2"></a>
+
+New sessions of the Business endpoint runtime use post-quantum keys. If your bot uses the runtime, copy its state directory, replace the binary and call `register` once: an older runtime cannot open the upgraded state. Python SDKs before 1.0.0a2 reject the `kyber_prekey` field that the Bot API now returns for Business devices.
+
+A Business message that can never be read arrives as an unreadable message and no longer blocks later updates. See [Business endpoint runtime](managed-bots/business-endpoint.md).
+
+`get_payment_readiness` no longer fails when the server reports `payment_checklist`, `merchant_terms_policy` or `accepted_assets` as missing.
+
 ## November 14, 2026 <a href="#november-14-2026" id="november-14-2026"></a>
 
 ### Channels <a href="#channels" id="channels"></a>

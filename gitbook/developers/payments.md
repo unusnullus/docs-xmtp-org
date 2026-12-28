@@ -8,10 +8,7 @@ Your bot can sell one-time purchases and subscriptions. Buyers pay in crypto fro
 
 ARX verifies every transfer on chain before it tells your bot that a payment succeeded. Your bot sells, approves each checkout and delivers the purchase. ARX handles the wallet approval, chain verification and access records.
 
-{% hint style="info" %}
-**ARX never holds the money**
-ARX is non-custodial and does not sell crypto. Payments go from the buyer's wallet to yours, and refunds go from your wallet to the buyer. ARX never holds either.
-{% endhint %}
+**ARX never holds the money.** ARX is non-custodial and does not sell crypto. Payments go from the buyer's wallet to yours, and refunds go from your wallet to the buyer. ARX never holds either.
 
 ## How a payment works <a href="#how-a-payment-works" id="how-a-payment-works"></a>
 

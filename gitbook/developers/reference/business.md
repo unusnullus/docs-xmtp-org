@@ -1667,14 +1667,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let connection_id = std::env::var("CONNECTION_ID")?;
     let request_key = std::env::var("REQUEST_KEY")?;
     let bot = Client::new(Config::new(arx_bot_token, "https://signal.arx.pro/bot-api/v1", false)?)?;
-    let body = models::UploadBusinessEndpointPrekeys::new(
-        vec![
-            models::BusinessEndpointPrekey::new(
-                1,
-                "BbTNMn1F/XhTUtl8pjMFiVxa8CawLeadCaXlsd3WE/QP".to_owned(),
-            ),
-        ],
-    );
+    let body = models::UploadBusinessEndpointPrekeys {
+        prekeys: Some(
+            vec![
+                models::BusinessEndpointPrekey::new(
+                    1,
+                    "BbTNMn1F/XhTUtl8pjMFiVxa8CawLeadCaXlsd3WE/QP".to_owned(),
+                ),
+            ],
+        ),
+        ..models::UploadBusinessEndpointPrekeys::new()
+    };
     let query = [];
     let result = bot.business_endpoint_upload_prekeys(&connection_id, &query, Some(&body), Some(&request_key)).await?;
     println!("{:?}", result);
